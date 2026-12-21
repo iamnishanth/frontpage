@@ -5,6 +5,7 @@ import { useFormStatus } from "react-dom";
 
 import { loadMorePosts } from "@/lib/api";
 import type { Item, PostType } from "@/lib/api";
+import { getTimeAgo } from "@/lib/utils";
 
 import { PostCard } from "./post-card";
 import { Button } from "./ui/button";
@@ -40,7 +41,9 @@ export const Posts = ({ type, initialPosts }: PostsProps) => {
 
   const handleLoadMore = async () => {
     try {
-      const newPosts = await loadMorePosts(type, posts.length, 30);
+      const newPosts = (await loadMorePosts(type, posts.length, 30)).map((post) =>
+        post ? { ...post, timeAgo: getTimeAgo(post.time) } : post,
+      );
       if (newPosts.length > 0) {
         // Filter out duplicates based on post ID
         const existingIds = new Set(posts.map((post) => post.id));
@@ -73,7 +76,7 @@ export const Posts = ({ type, initialPosts }: PostsProps) => {
           url={post.url}
           score={post.score}
           by={post.by}
-          time={post.time}
+          timeAgo={post.timeAgo}
           descendants={post.descendants}
         />
       ))}

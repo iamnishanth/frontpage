@@ -24,6 +24,9 @@ export type Item = {
   parts?: number[];
   descendants?: number;
   comments?: Item[];
+  // Precomputed "time ago" label. Set on the server inside the cache,
+  // because reading the clock during render would make the list dynamic.
+  timeAgo?: string;
 };
 
 export type AlgoliaItem = {

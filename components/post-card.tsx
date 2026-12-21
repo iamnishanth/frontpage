@@ -1,6 +1,6 @@
 import { ArrowUp } from "lucide-react";
 
-import { getTimeAgo, truncateUrl } from "@/lib/utils";
+import { truncateUrl } from "@/lib/utils";
 
 import { NavLink } from "./nav-link";
 
@@ -10,11 +10,11 @@ type PostCardProps = {
   url?: string;
   score?: number;
   by?: string;
-  time: number;
+  timeAgo?: string;
   descendants?: number;
 };
 
-export const PostCard = ({ to, title, url, score, by, time, descendants }: PostCardProps) => {
+export const PostCard = ({ to, title, url, score, by, timeAgo, descendants }: PostCardProps) => {
   return (
     <div className="w-full hover:bg-accent border rounded-lg p-4 has-[[data-nav-active]]:bg-accent">
       <div className="flex flex-col gap-1">
@@ -48,10 +48,10 @@ export const PostCard = ({ to, title, url, score, by, time, descendants }: PostC
             <span>{by}</span>
           </>
         )}
-        {time && (
+        {timeAgo && (
           <>
             <span>•</span>
-            <span>{getTimeAgo(time)}</span>
+            <span>{timeAgo}</span>
           </>
         )}
         {descendants !== undefined && (
