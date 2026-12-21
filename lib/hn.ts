@@ -14,8 +14,10 @@ export async function getCachedPosts(type: PostType) {
   return posts.map((post) => (post ? { ...post, timeAgo: getTimeAgo(post.time) } : post));
 }
 
+// "remote" keeps items in a cache shared by all server instances, so a
+// repeat visit doesn't call Algolia again (it can take seconds).
 export async function getCachedItem(id: number) {
-  "use cache";
+  "use cache: remote";
   cacheLife(HN_CACHE);
   return getItem(id);
 }
