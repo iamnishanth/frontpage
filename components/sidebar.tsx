@@ -20,7 +20,8 @@ export const Sidebar = () => {
     <aside className="border-r border-input hidden lg:block relative">
       <header className="w-64 h-13 px-2 flex items-center gap-2">
         <Link
-          href="/"
+          href="/news"
+          prefetch={false}
           className="h-9 w-full rounded-md flex items-center gap-2 text-xl font-bold shadow-sm px-3"
         >
           frontpage.

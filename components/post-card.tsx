@@ -16,7 +16,7 @@ type PostCardProps = {
 
 export const PostCard = ({ to, title, url, score, by, time, descendants }: PostCardProps) => {
   return (
-    <div className="w-full hover:bg-accent border rounded-lg p-4 has-[a[data-active='true']]:bg-accent">
+    <div className="w-full hover:bg-accent border rounded-lg p-4 has-[a[data-active='true']]:bg-accent has-[[data-link-pending=true]]:bg-accent has-[[data-link-pending=true]]:animate-pulse">
       <div className="flex flex-col gap-1">
         <NavLink href={to}>
           <h1 className="font-semibold wrap-break-word">{title || ""}</h1>
