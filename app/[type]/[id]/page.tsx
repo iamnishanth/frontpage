@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -6,16 +7,8 @@ import { ArrowUp, MoveLeft } from "lucide-react";
 import { Comments } from "@/components/comments";
 import { Separator } from "@/components/ui/separator";
 
-import { getItem } from "@/lib/api";
+import { HN_CACHE, getCachedItem } from "@/lib/hn";
 import { getTimeAgo, sanitizeAndModifyHtml } from "@/lib/utils";
-
-// Render item pages on first request, then serve them from cache
-// and refresh every 5 minutes (ISR).
-export const revalidate = 300;
-
-export function generateStaticParams() {
-  return [];
-}
 
 export default async function PostPage({
   params,
@@ -23,13 +16,23 @@ export default async function PostPage({
   params: Promise<{ type: string; id: string }>;
 }) {
   const { type, id } = await params;
-  const post = await getItem(+id);
-  if (!post) {
+  const post = await getCachedItem(+id);
+  if (!post?.id) {
     return notFound();
   }
 
+  return <PostView type={type} id={id} />;
+}
+
+// Cached so the rendered post (including "time ago" labels) is reused
+// for up to 5 minutes instead of rendering on every request.
+async function PostView({ type, id }: { type: string; id: string }) {
+  "use cache";
+  cacheLife(HN_CACHE);
+  const post = await getCachedItem(+id);
+
   return (
-    <div className="flex-1 flex flex-col">
+    <div data-post-open className="flex-1 flex flex-col">
       <header className="w-full flex items-center justify-between min-h-13 h-13 px-4 gap-4">
         <Link href={`/${type}`}>
           <MoveLeft />

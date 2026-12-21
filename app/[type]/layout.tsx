@@ -12,10 +12,6 @@ import { Separator } from "@/components/ui/separator";
 import type { PostType } from "@/lib/api";
 import { VALID_POST_TYPES } from "@/lib/api";
 
-// Pre-render the 5 list pages and refresh them every 5 minutes (ISR)
-// instead of rendering on every request.
-export const revalidate = 300;
-
 export function generateStaticParams() {
   return VALID_POST_TYPES.map((type) => ({ type }));
 }
@@ -35,7 +31,7 @@ export default async function PostsLayout({
 
   return (
     <PendingPostProvider>
-      <div className="flex-1 flex min-h-dvh max-h-dvh h-dvh">
+      <div className="group/posts flex-1 flex min-h-dvh max-h-dvh h-dvh">
         <PostsWrapper>
           <PostsHeader type={type} />
           <Separator />

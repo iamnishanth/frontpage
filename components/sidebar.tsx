@@ -37,7 +37,7 @@ export const Sidebar = () => {
               exact={link.url === "/"}
               className={cn(
                 buttonVariants({ variant: "ghost", size: "sm" }),
-                "justify-start data-[active='true']:dark:bg-muted data-[active='true']:dark:text-white data-[active='true']:dark:hover:bg-muted data-[active='true']:dark:hover:text-white data-[active='true']:bg-muted flex items-center gap-2",
+                "justify-start has-[[data-nav-active]]:dark:bg-muted has-[[data-nav-active]]:dark:text-white has-[[data-nav-active]]:dark:hover:bg-muted has-[[data-nav-active]]:dark:hover:text-white has-[[data-nav-active]]:bg-muted flex items-center gap-2",
               )}
             >
               <link.icon size={14} />

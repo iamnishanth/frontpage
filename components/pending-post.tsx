@@ -2,8 +2,6 @@
 
 import { createContext, useContext, useState } from "react";
 
-import { usePathname } from "next/navigation";
-
 import { PostLoading } from "./post-loading";
 
 type PendingPostContextValue = {
@@ -34,9 +32,8 @@ export const PendingPostProvider = ({ children }: { children: React.ReactNode })
 // Shows the post loading skeleton while a post navigation is pending.
 export const PostPanel = ({ children }: { children: React.ReactNode }) => {
   const { pendingHref } = usePendingPost();
-  const pathname = usePathname();
 
-  if (pendingHref && pendingHref !== pathname) {
+  if (pendingHref) {
     return <PostLoading />;
   }
 

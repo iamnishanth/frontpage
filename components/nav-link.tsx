@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 
 import Link, { LinkProps, useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
@@ -15,6 +15,16 @@ interface NavLinkProps extends Omit<
   exact?: boolean;
   children: React.ReactNode;
 }
+
+// Renders a marker when this link matches the current URL. Parents style
+// the active state with `has-[[data-nav-active]]:`. It reads the URL, so it
+// sits in its own Suspense boundary: the prerendered shell does not know the
+// post id, and the marker fills in when the page streams or hydrates.
+const ActiveMarker = ({ href, exact }: { href: string; exact: boolean }) => {
+  const pathname = usePathname();
+  const isActive = exact ? pathname === href : pathname.startsWith(href);
+  return isActive ? <span hidden data-nav-active /> : null;
+};
 
 // Reports this link's pending state to the post panel, so it can show
 // a loading state while navigation is in flight.
@@ -34,9 +44,6 @@ const PendingReporter = ({ href }: { href: string }) => {
 };
 
 export const NavLink = ({ href, exact = false, children, ...props }: NavLinkProps) => {
-  const pathname = usePathname();
-  const isActive = exact ? pathname === href : pathname.startsWith(href);
-
   // Prefetch only on user intent (hover, focus, touch), not when the link
   // scrolls into view. Viewport prefetching fired dozens of requests per
   // page view; intent-based prefetching keeps navigation instant and cheap.
@@ -51,10 +58,11 @@ export const NavLink = ({ href, exact = false, children, ...props }: NavLinkProp
       onTouchStart={showIntent}
       onFocus={showIntent}
       {...props}
-      data-active={isActive}
-      data-pathname={pathname}
     >
       {children}
+      <Suspense fallback={null}>
+        <ActiveMarker href={href} exact={exact} />
+      </Suspense>
       <PendingReporter href={href} />
     </Link>
   );
