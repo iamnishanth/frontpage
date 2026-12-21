@@ -2,6 +2,7 @@ import { Suspense } from "react";
 
 import { notFound } from "next/navigation";
 
+import { PendingPostProvider, PostPanel } from "@/components/pending-post";
 import { PostsHeader } from "@/components/posts-header";
 import { PostsLoading } from "@/components/posts-loading";
 import { PostsServer } from "@/components/posts-server";
@@ -33,15 +34,17 @@ export default async function PostsLayout({
   }
 
   return (
-    <div className="flex-1 flex min-h-dvh max-h-dvh h-dvh">
-      <PostsWrapper>
-        <PostsHeader type={type} />
-        <Separator />
-        <Suspense fallback={<PostsLoading />}>
-          <PostsServer type={type} />
-        </Suspense>
-      </PostsWrapper>
-      {children}
-    </div>
+    <PendingPostProvider>
+      <div className="flex-1 flex min-h-dvh max-h-dvh h-dvh">
+        <PostsWrapper>
+          <PostsHeader type={type} />
+          <Separator />
+          <Suspense fallback={<PostsLoading />}>
+            <PostsServer type={type} />
+          </Suspense>
+        </PostsWrapper>
+        <PostPanel>{children}</PostPanel>
+      </div>
+    </PendingPostProvider>
   );
 }

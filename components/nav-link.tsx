@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import Link, { LinkProps, useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
+
+import { usePendingPost } from "./pending-post";
 
 interface NavLinkProps extends Omit<
   React.AnchorHTMLAttributes<HTMLAnchorElement>,
@@ -14,11 +16,21 @@ interface NavLinkProps extends Omit<
   children: React.ReactNode;
 }
 
-// Exposes the link's pending state as a data attribute, so parents can
-// style it with `has-[[data-link-pending=true]]:` while navigation is in flight.
-const PendingHint = () => {
+// Reports this link's pending state to the post panel, so it can show
+// a loading state while navigation is in flight.
+const PendingReporter = ({ href }: { href: string }) => {
   const { pending } = useLinkStatus();
-  return <span aria-hidden hidden data-link-pending={pending} />;
+  const { setPendingHref } = usePendingPost();
+
+  useEffect(() => {
+    if (pending) {
+      setPendingHref(href);
+    } else {
+      setPendingHref((current) => (current === href ? null : current));
+    }
+  }, [pending, href, setPendingHref]);
+
+  return null;
 };
 
 export const NavLink = ({ href, exact = false, children, ...props }: NavLinkProps) => {
@@ -43,7 +55,7 @@ export const NavLink = ({ href, exact = false, children, ...props }: NavLinkProp
       data-pathname={pathname}
     >
       {children}
-      <PendingHint />
+      <PendingReporter href={href} />
     </Link>
   );
 };
