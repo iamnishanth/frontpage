@@ -9,6 +9,14 @@ import { Separator } from "@/components/ui/separator";
 import { getItem } from "@/lib/api";
 import { getTimeAgo, sanitizeAndModifyHtml } from "@/lib/utils";
 
+// Render item pages on first request, then serve them from cache
+// and refresh every 5 minutes (ISR).
+export const revalidate = 300;
+
+export function generateStaticParams() {
+  return [];
+}
+
 export default async function PostPage({
   params,
 }: {

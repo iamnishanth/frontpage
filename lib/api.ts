@@ -41,10 +41,14 @@ export type AlgoliaItem = {
   children: AlgoliaItem[];
 };
 
+// Cache HN API responses so repeat requests are served from cache
+// instead of re-rendering on every hit.
+const REVALIDATE_SECONDS = 300;
+
 // Function to fetch item details by ID
 const fetchItem = async (id: number): Promise<Item> => {
   const response = await fetch(`https://hacker-news.firebaseio.com/v0/item/${id}.json`, {
-    cache: "no-store",
+    next: { revalidate: REVALIDATE_SECONDS },
   });
   return await response.json();
 };
@@ -52,7 +56,7 @@ const fetchItem = async (id: number): Promise<Item> => {
 // Function to get the New, Top, Best, Ask, and Show
 export const getStories = async (type: ApiPostType, offset = 0, limit = 30) => {
   const response = await fetch(`https://hacker-news.firebaseio.com/v0/${type}stories.json`, {
-    cache: "no-store",
+    next: { revalidate: REVALIDATE_SECONDS },
   });
   let data: number[] = await response.json();
   data = data.slice(offset, offset + limit); // fetch stories with pagination
@@ -62,7 +66,9 @@ export const getStories = async (type: ApiPostType, offset = 0, limit = 30) => {
 };
 
 export const getItem = async (id: number): Promise<AlgoliaItem> => {
-  const response = await fetch(`https://hn.algolia.com/api/v1/items/${id}`, { cache: "no-store" });
+  const response = await fetch(`https://hn.algolia.com/api/v1/items/${id}`, {
+    next: { revalidate: REVALIDATE_SECONDS },
+  });
   const data = await response.json();
   return data;
 };

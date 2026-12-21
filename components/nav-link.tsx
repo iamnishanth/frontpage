@@ -17,7 +17,7 @@ export const NavLink = ({ href, exact = false, children, ...props }: NavLinkProp
   const isActive = exact ? pathname === href : pathname.startsWith(href);
 
   return (
-    <Link href={href} {...props} data-active={isActive} data-pathname={pathname}>
+    <Link href={href} prefetch={false} {...props} data-active={isActive} data-pathname={pathname}>
       {children}
     </Link>
   );
